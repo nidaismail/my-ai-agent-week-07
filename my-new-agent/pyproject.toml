@@ -1,0 +1,11 @@
+[project]
+name = "my-new-agent"
+version = "1.0.0"
+description = "Custom streaming AI agent with 6 tools, agent loop, Laminar tracing, and evals"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi[standard]>=0.168.1",
+    "google-genai>=3.9.0",
+    "lmnr>=0.9.6",
+    "python-dotenv>=1.2.4",
+]

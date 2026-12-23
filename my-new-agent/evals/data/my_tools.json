@@ -1,0 +1,211 @@
+[
+    {
+        "data": {
+            "prompt": "Calculate (145 * 32) + sqrt(625)",
+            "tools": [
+                "calculate",
+                "convert_units",
+                "convert_currency",
+                "search_wikipedia",
+                "generate_password",
+                "analyze_text"
+            ]
+        },
+        "target": {
+            "expected_tools": [
+                "calculate"
+            ],
+            "category": "golden"
+        },
+        "metadata": {
+            "description": "Direct math expression"
+        }
+    },
+    {
+        "data": {
+            "prompt": "Convert 42.195 kilometers to miles",
+            "tools": [
+                "calculate",
+                "convert_units",
+                "convert_currency",
+                "search_wikipedia",
+                "generate_password",
+                "analyze_text"
+            ]
+        },
+        "target": {
+            "expected_tools": [
+                "convert_units"
+            ],
+            "category": "golden"
+        },
+        "metadata": {
+            "description": "Unit conversion (km to mi)"
+        }
+    },
+    {
+        "data": {
+            "prompt": "How much is 100 USD in PKR right now?",
+            "tools": [
+                "calculate",
+                "convert_units",
+                "convert_currency",
+                "search_wikipedia",
+                "generate_password",
+                "analyze_text"
+            ]
+        },
+        "target": {
+            "expected_tools": [
+                "convert_currency"
+            ],
+            "category": "golden"
+        },
+        "metadata": {
+            "description": "Live currency conversion"
+        }
+    },
+    {
+        "data": {
+            "prompt": "Look up Ada Lovelace on Wikipedia",
+            "tools": [
+                "calculate",
+                "convert_units",
+                "convert_currency",
+                "search_wikipedia",
+                "generate_password",
+                "analyze_text"
+            ]
+        },
+        "target": {
+            "expected_tools": [
+                "search_wikipedia"
+            ],
+            "category": "golden"
+        },
+        "metadata": {
+            "description": "Wikipedia lookup"
+        }
+    },
+    {
+        "data": {
+            "prompt": "Generate a strong 20-character password with symbols",
+            "tools": [
+                "calculate",
+                "convert_units",
+                "convert_currency",
+                "search_wikipedia",
+                "generate_password",
+                "analyze_text"
+            ]
+        },
+        "target": {
+            "expected_tools": [
+                "generate_password"
+            ],
+            "category": "golden"
+        },
+        "metadata": {
+            "description": "Secure password generation"
+        }
+    },
+    {
+        "data": {
+            "prompt": "Count the exact words and characters in: 'The quick brown fox jumps over the lazy dog.'",
+            "tools": [
+                "calculate",
+                "convert_units",
+                "convert_currency",
+                "search_wikipedia",
+                "generate_password",
+                "analyze_text"
+            ]
+        },
+        "target": {
+            "expected_tools": [
+                "analyze_text"
+            ],
+            "category": "golden"
+        },
+        "metadata": {
+            "description": "Exact text statistics"
+        }
+    },
+    {
+        "data": {
+            "prompt": "Write a short haiku about autumn leaves.",
+            "tools": [
+                "calculate",
+                "convert_units",
+                "convert_currency",
+                "search_wikipedia",
+                "generate_password",
+                "analyze_text"
+            ]
+        },
+        "target": {
+            "forbidden_tools": [
+                "calculate",
+                "convert_units",
+                "convert_currency",
+                "search_wikipedia",
+                "generate_password",
+                "analyze_text"
+            ],
+            "category": "negative"
+        },
+        "metadata": {
+            "description": "Creative writing needs no tool"
+        }
+    },
+    {
+        "data": {
+            "prompt": "Why is it important to use strong passwords?",
+            "tools": [
+                "calculate",
+                "convert_units",
+                "convert_currency",
+                "search_wikipedia",
+                "generate_password",
+                "analyze_text"
+            ]
+        },
+        "target": {
+            "forbidden_tools": [
+                "calculate",
+                "convert_units",
+                "convert_currency",
+                "search_wikipedia",
+                "generate_password",
+                "analyze_text"
+            ],
+            "category": "negative"
+        },
+        "metadata": {
+            "description": "Mentions passwords conceptually without asking to generate one"
+        }
+    },
+    {
+        "data": {
+            "prompt": "Convert 50 EUR to USD and convert 100 degrees Fahrenheit to Celsius.",
+            "tools": [
+                "calculate",
+                "convert_units",
+                "convert_currency",
+                "search_wikipedia",
+                "generate_password",
+                "analyze_text"
+            ]
+        },
+        "target": {
+            "expected_tools": [
+                "convert_currency",
+                "convert_units"
+            ],
+            "category": "secondary"
+        },
+        "metadata": {
+            "description": "Multi-tool parallel request"
+        }
+    }
+]
