@@ -1,6 +1,6 @@
 # AI Agent from Scratch
 
-Framework-free Python AI agents built with `google-genai` (`gemini-3.5-flash-lite`), FastAPI, and a React + Vite chat UI—progressing from a basic prompt to tool calling, evals, Laminar tracing, and a multi-round streaming agent loop.
+Framework-free Python AI agents built with `google-genai` (`gemini-3.5-flash-lite`), FastAPI, and a React + Vite chat UI—progressing from a basic prompt to tool calling, evals, Laminar tracing, multi-round streaming, conversation memory, and sandboxed file tools.
 
 ## Folders
 
@@ -11,6 +11,8 @@ Framework-free Python AI agents built with `google-genai` (`gemini-3.5-flash-lit
 | `02-tool-calling/` | Lecture 2: single-round tool calling (`get_date_time`). |
 | `03-single-turn-evals/` | Lecture 3: mocked tool-selection evals and Laminar tracing. |
 | `04-the-agent-loop/` | Lecture 4: multi-round agent loop with NDJSON streaming. |
+| `05-multi-turn-evals/` | Lecture 5: conversation memory and multi-turn evals with an LLM judge. |
+| `06-file-tools/` | Lecture 6: real file tools (`list`, `read`, `write`) sandboxed inside `workspace/` with unit tests. |
 | `my-agent/` | System prompt guardrail & constraint experiments. |
 | `my-new-agent/` | Custom streaming agent with 6 new tools and a 9-case eval suite. |
 
@@ -22,11 +24,12 @@ Requires [uv](https://docs.astral.sh/uv/) and [Node.js](https://nodejs.org) 22.1
 2. Install and run any folder (one at a time—ports `5173` and `8100`):
 
 ```bash
-cd my-new-agent   # or 00-starter
+cd my-new-agent   # or any lecture folder
 uv sync
 npm install
 npm run dev       # Chat UI at http://localhost:5173
-npm run eval      # Run single-turn tool evals
+npm run eval      # Run evals
+npm test          # Run unit tests (from lecture 6)
 ```
 
 ---
