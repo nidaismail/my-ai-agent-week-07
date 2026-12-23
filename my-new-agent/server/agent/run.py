@@ -52,7 +52,10 @@ def stream_model(steps: list[dict], callbacks: AgentCallbacks) -> tuple[list[dic
         store=False,
         stream=True,
     )
+    # Uncomment to inspect the stream type and each streaming event as it arrives:
+    # print("stream type:", type(stream), flush=True)
     for event in stream:
+        # print(event.model_dump_json(exclude_none=True), flush=True)
         match event.event_type:
             case "step.start":
                 new_steps[event.index] = event.step.model_dump(mode="json", exclude_none=True)
