@@ -1,18 +1,45 @@
 from google import genai
+from pydantic import BaseModel, Field
 
+from agent.callbacks import AgentCallbacks
 from agent.prompt import SYSTEM_PROMPT
-from agent.run import MODEL
+from agent.run import MODEL, run_agent
 from agent.tools import TOOLS
+from agent.tools.tool import Tool
+
+
+class RunCommandArgs(BaseModel):
+    command: str = Field(description="The shell command to run")
+
+
+class NoArgs(BaseModel):
+    pass
+
+
+# Pull all 12 real tools from TOOLS plus extra mocked tools used by eval datasets.
+TOOL_DEFINITIONS: dict[str, tuple[str, type[BaseModel]]] = {
+    **{name: (tool.description, tool.args) for name, tool in TOOLS.items()},
+    "run_command": ("Run a shell command and return its output", RunCommandArgs),
+    "get_date_time": ("Get the current date and time", NoArgs),
+}
 
 client = genai.Client(
-    http_options={"timeout": 30_000, "retry_options": {"attempts": 2}}
+    http_options={"timeout": 30_000, "retry_options": {"attempts": 4, "initial_delay": 10}}
 )
 
 
-# One message in, one answer out: shows the model the real tool definitions
-# without executing any of them, and records which tools it asked for.
 def single_turn_with_mocks(data: dict) -> dict:
-    tools = [TOOLS[name].definition() for name in data["tools"]]
+    tools = []
+    for name in data["tools"]:
+        description, args = TOOL_DEFINITIONS[name]
+        tools.append(
+            {
+                "type": "function",
+                "name": name,
+                "description": description,
+                "parameters": args.model_json_schema(),
+            }
+        )
 
     config = data.get("config", {})
     response = client.interactions.create(
@@ -29,4 +56,29 @@ def single_turn_with_mocks(data: dict) -> dict:
         "tool_calls": [{"name": call.name, "arguments": call.arguments} for call in calls],
         "tool_names": [call.name for call in calls],
         "selected_any": bool(calls),
+    }
+
+
+def multi_turn_with_mocks(data: dict) -> dict:
+    tools = {}
+    for name, result in data["mock_tools"].items():
+        description, args = TOOL_DEFINITIONS[name]
+        tools[name] = Tool(
+            name,
+            description,
+            args,
+            execute=lambda args, result=result: result,
+            needs_approval=False,
+        )
+
+    calls = []
+    callbacks = AgentCallbacks(
+        on_tool_call_end=lambda name, result: calls.append({"name": name, "result": result})
+    )
+    text = run_agent(data["prompt"], data.get("history"), callbacks, tools)
+
+    return {
+        "text": text,
+        "tool_names": [call["name"] for call in calls],
+        "tool_results": calls,
     }

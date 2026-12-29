@@ -101,8 +101,12 @@ def run_agent(user_message: str, callbacks: AgentCallbacks | None = None) -> str
     # because with store=False the model keeps nothing between calls.
     steps = [{"type": "user_input", "content": [{"type": "text", "text": user_message}]}]
     answer = ""
+    llm_calls = 0
+    tool_calls = 0
 
     for _ in range(MAX_ROUNDS):
+        llm_calls += 1
+        print(f"LLM call #{llm_calls}", flush=True)
         new_steps, status = stream_model(steps, callbacks)
         steps += new_steps  # keep what the model said, tool requests included
         answer += "".join(
@@ -122,6 +126,7 @@ def run_agent(user_message: str, callbacks: AgentCallbacks | None = None) -> str
         # Run each tool and add its result. call_id says which request it answers,
         # because the model can ask for several tools at once.
         for call in calls:
+            tool_calls += 1
             callbacks.on_tool_call_start(call["name"], call["arguments"])
             result = execute_tool(call["name"], call["arguments"])
             print(f"  tool {call['name']}({call['arguments']}) -> {result}", flush=True)
@@ -143,5 +148,6 @@ def run_agent(user_message: str, callbacks: AgentCallbacks | None = None) -> str
         callbacks.on_token(FALLBACK)
         answer = FALLBACK
 
+    print(f"Done: {llm_calls} LLM call(s), {tool_calls} tool call(s)", flush=True)
     callbacks.on_complete(answer)
     return answer

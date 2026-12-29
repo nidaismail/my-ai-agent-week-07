@@ -1,0 +1,4 @@
+1. Test web_search and read_page
+2. Test Allow and Deny on write_file and delete_file
+3. Run pytest and evals
+4. Test human approval

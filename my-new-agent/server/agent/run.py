@@ -6,9 +6,11 @@ from google import genai
 from lmnr import Laminar, observe
 
 from agent.callbacks import AgentCallbacks
+from agent.context import clear_old_results, shorten_history
 from agent.execute_tool import execute_tool
-from agent.prompt import SYSTEM_PROMPT
+from agent.prompt import SUMMARY_PROMPT, SYSTEM_PROMPT
 from agent.tools import TOOLS
+from agent.tools.tool import Tool
 
 MODEL = "gemini-3.5-flash-lite"
 
@@ -26,10 +28,12 @@ load_dotenv("../.env")  # puts GEMINI_API_KEY in the environment
 if os.environ.get("LMNR_PROJECT_API_KEY"):
     Laminar.initialize()
 
-# Reads the key from there. If the model is overloaded, try twice and then fail,
-# so the page shows an error instead of waiting forever. The timeout is in ms.
+# Reads the key from there. If the model is overloaded, or we hit the free
+# tier's limit of requests per minute, wait 10 seconds, then 20, then 40, then
+# give up, so the page shows an error instead of waiting forever. The timeout
+# is in ms, the delay in seconds.
 client = genai.Client(
-    http_options={"timeout": 30_000, "retry_options": {"attempts": 2}}
+    http_options={"timeout": 30_000, "retry_options": {"attempts": 4, "initial_delay": 10}}
 )
 
 
@@ -38,7 +42,9 @@ client = genai.Client(
 # back together, to send them with the next request.
 # Returns the new steps and the status: "requires_action" means it wants tools.
 @observe(span_type="LLM")
-def stream_model(steps: list[dict], callbacks: AgentCallbacks) -> tuple[list[dict], str]:
+def stream_model(
+    steps: list[dict], tools: dict[str, Tool], callbacks: AgentCallbacks
+) -> tuple[list[dict], str]:
     new_steps: dict[int, dict] = {}
     arguments: dict[int, str] = {}
     status = "failed"
@@ -47,7 +53,7 @@ def stream_model(steps: list[dict], callbacks: AgentCallbacks) -> tuple[list[dic
         model=MODEL,
         system_instruction=SYSTEM_PROMPT,
         input=steps,
-        tools=[tool.definition() for tool in TOOLS.values()],
+        tools=[tool.definition() for tool in tools.values()],
         generation_config={"max_output_tokens": 16000},
         store=False,
         stream=True,
@@ -77,7 +83,7 @@ def stream_model(steps: list[dict], callbacks: AgentCallbacks) -> tuple[list[dic
                 raise RuntimeError(f"The model failed: {event.error.message}")
 
     return [new_steps[index] for index in sorted(new_steps)], status
- 
+
 
 def add_delta(step: dict, delta, index: int, arguments: dict, callbacks: AgentCallbacks) -> None:
     match delta.type:
@@ -94,16 +100,48 @@ def add_delta(step: dict, delta, index: int, arguments: dict, callbacks: AgentCa
             step["signature"] = step.get("signature", "") + (delta.signature or "")
 
 
+# Memory: the earlier messages, turned into steps. The model keeps nothing
+# between requests, so we send the whole conversation every time.
+def history_to_steps(history: list[dict]) -> list[dict]:
+    steps = []
+    for message in history:
+        step_type = "user_input" if message["role"] == "user" else "model_output"
+        steps.append({"type": step_type, "content": [{"type": "text", "text": message["text"]}]})
+    return steps
+
+
+# One extra call to the model, with no tools, to shorten a long conversation.
+@observe(span_type="LLM")
+def summarise(messages: list[dict]) -> str:
+    print(f"  summarising {len(messages)} old messages", flush=True)
+    response = client.interactions.create(
+        model=MODEL,
+        system_instruction=SUMMARY_PROMPT,
+        input="\n\n".join(f"{message['role']}: {message['text']}" for message in messages),
+        store=False,
+    )
+    return response.output_text or ""
+
+
 # The agent loop: ask the model, run the tools it asks for, add their results,
 # and ask again. It ends when the model answers without asking for a tool.
 @observe()
-def run_agent(user_message: str, callbacks: AgentCallbacks | None = None) -> str:
+def run_agent(
+    user_message: str,
+    history: list[dict] | None = None,
+    callbacks: AgentCallbacks | None = None,
+    tools: dict[str, Tool] = TOOLS,
+) -> str:
     callbacks = callbacks or AgentCallbacks()
-    steps = [{"type": "user_input", "content": [{"type": "text", "text": user_message}]}]
+    # The conversation so far, as a list of steps: the earlier messages, then
+    # this one. Tool calls from earlier turns aren't kept, only what was said.
+    steps = history_to_steps(shorten_history(history or [], summarise))
+    steps.append({"type": "user_input", "content": [{"type": "text", "text": user_message}]})
     answer = ""
 
     for _ in range(MAX_ROUNDS):
-        new_steps, status = stream_model(steps, callbacks)
+        steps = clear_old_results(steps)  # does nothing until the task gets long
+        new_steps, status = stream_model(steps, tools, callbacks)
         steps += new_steps
         answer += "".join(
             part["text"]
@@ -119,7 +157,9 @@ def run_agent(user_message: str, callbacks: AgentCallbacks | None = None) -> str
 
         for call in calls:
             callbacks.on_tool_call_start(call["name"], call["arguments"])
-            result = execute_tool(call["name"], call["arguments"])
+            result = execute_tool(
+                call["name"], call["arguments"], tools, callbacks.on_approval
+            )
             print(f"  tool {call['name']}({call['arguments']}) -> {result}", flush=True)
             callbacks.on_tool_call_end(call["name"], result)
             steps.append(

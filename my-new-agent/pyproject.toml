@@ -1,11 +1,21 @@
 [project]
 name = "my-new-agent"
 version = "1.0.0"
-description = "Custom streaming AI agent with 6 tools, agent loop, Laminar tracing, and evals"
+description = "Custom streaming AI agent with 12 tools, context budget, human approval, tracing, evals, and unit tests"
 requires-python = ">=3.14"
 dependencies = [
     "fastapi[standard]>=0.168.1",
     "google-genai>=3.9.0",
+    "httpx>=0.28.1",
     "lmnr>=0.9.6",
     "python-dotenv>=1.2.4",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["server"]
+testpaths = ["tests"]

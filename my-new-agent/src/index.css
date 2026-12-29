@@ -104,3 +104,37 @@ button:disabled {
   cursor: default;
   opacity: 0.5;
 }
+
+.approval {
+  align-self: flex-start;
+  border: 1px solid #b7791f;
+  background: #fff8e6;
+}
+
+.approval dl,
+.approval p {
+  margin: 0.5rem 0 0;
+}
+
+.approval dt {
+  color: #66635e;
+  font-size: 0.875rem;
+}
+
+.approval dd {
+  max-height: 12rem;
+  margin: 0 0 0.5rem;
+  overflow-y: auto;
+  font-family: ui-monospace, monospace;
+  font-size: 0.875rem;
+}
+
+.buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.deny {
+  background: #fff;
+  color: #1a1a1a;
+}

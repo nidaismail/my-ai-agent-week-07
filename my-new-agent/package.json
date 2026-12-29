@@ -11,7 +11,9 @@
     "dev:server": "uv run fastapi dev server/main.py --port 8100 --reload-dir server",
     "dev:web": "vite",
     "build": "vite build",
-    "eval": "uv run python -m evals.my_tools_eval"
+    "test": "uv run pytest",
+    "eval": "uv run python -m evals.my_tools_eval && uv run python -m evals.agent_multiturn_eval",
+    "eval:multiturn": "uv run python -m evals.agent_multiturn_eval"
   },
   "dependencies": {
     "react": "^19.3.1",
