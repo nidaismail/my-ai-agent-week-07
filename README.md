@@ -1,6 +1,6 @@
 # AI Agent from Scratch
 
-Framework-free Python AI agents built with `google-genai` (`gemini-3.5-flash-lite`), FastAPI, and a React + Vite chat UI—progressing from a basic prompt to tool calling, evals, Laminar tracing, multi-round streaming, conversation memory, and sandboxed file tools.
+Framework-free Python AI agents built with `google-genai` (`gemini-3.5-flash-lite`), FastAPI, and a React + Vite chat UI—progressing from a basic prompt to tool calling, evals, Laminar tracing, multi-round streaming, conversation memory, sandboxed file tools, web search/context budgets, and human approval.
 
 ## Folders
 
@@ -13,6 +13,8 @@ Framework-free Python AI agents built with `google-genai` (`gemini-3.5-flash-lit
 | `04-the-agent-loop/` | Lecture 4: multi-round agent loop with NDJSON streaming. |
 | `05-multi-turn-evals/` | Lecture 5: conversation memory and multi-turn evals with an LLM judge. |
 | `06-file-tools/` | Lecture 6: real file tools (`list`, `read`, `write`) sandboxed inside `workspace/` with unit tests. |
+| `07-web-search-and-context/` | Lecture 7: `web_search` and `read_page` (Firecrawl) plus context clearing & summarization within a token budget. |
+| `08-human-approval/` | Lecture 8: `delete_file` and Allow/Deny confirmation in the chat UI before risky tools run. |
 | `my-agent/` | System prompt guardrail & constraint experiments. |
 | `my-new-agent/` | Custom streaming agent with 6 new tools and a 9-case eval suite. |
 
@@ -20,7 +22,7 @@ Framework-free Python AI agents built with `google-genai` (`gemini-3.5-flash-lit
 
 Requires [uv](https://docs.astral.sh/uv/) and [Node.js](https://nodejs.org) 22.12+.
 
-1. Create a root `.env` from `.env.example` with `GEMINI_API_KEY` (and optional `LMNR_PROJECT_API_KEY` for [Laminar](https://laminar.sh)).
+1. Create a root `.env` from `.env.example` with `GEMINI_API_KEY` (plus optional `LMNR_PROJECT_API_KEY` for [Laminar](https://laminar.sh), and `FIRECRAWL_API_KEY` from [Firecrawl](https://www.firecrawl.dev) for Lecture 7+).
 2. Install and run any folder (one at a time—ports `5173` and `8100`):
 
 ```bash
